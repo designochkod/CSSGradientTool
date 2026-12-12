@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gradient Studio</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0c0d12;
+      color: #f4f4f7;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 15% 0%, rgba(86, 72, 153, 0.16), transparent 38%),
+        #0c0d12;
+    }
+
+    button,
+    select,
+    input {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1160px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 48px 0 64px;
+    }
+
+    header {
+      margin-bottom: 30px;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #a99cff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 5vw, 48px);
+      letter-spacing: -0.045em;
+    }
+
+    .intro {
+      max-width: 620px;
+      margin: 12px 0 0;
+      color: #a4a4b1;
+      line-height: 1.6;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(290px, 370px) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel,
+    .preview-card,
+    .output-card {
+      border: 1px solid #272832;
+      border-radius: 18px;
+      background: rgba(20, 21, 29, 0.94);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18);
+    }
+
+    .panel {
+      padding: 22px;
+    }
+
+    .section-title {
+      margin: 0 0 16px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .field label,
+    .field-title {
+      display: block;
+      margin-bottom: 8px;
+      color: #c4c4cf;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    select,
+    input[type="number"] {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border: 1px solid #343540;
+      border-radius: 10px;
+      outline: none;
+      background: #171820;
+      color: #f4f4f7;
+    }
+
+    select:focus,
+    input[type="number"]:focus {
+      border-color: #9787ff;
+      box-shadow: 0 0 0 3px rgba(151, 135, 255, 0.14);
+    }
+
+    .direction-row {
+      display: grid;
+      grid-template-columns: 1fr 90px;
+      gap: 10px;
+    }
+
+    .color-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .color-row {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) 70px 34px;
+      gap: 8px;
+      align-items: center;
+      padding: 9px;
+      border: 1px solid #2e2f3a;
+      border-radius: 12px;
+      background: #171820;
+    }
+
+    input[type="color"] {
+      width: 38px;
+      height: 38px;
+      padding: 3px;
+      border: 1px solid #41424e;
+      border-radius: 9px;
+      background: #20212b;
+      cursor: pointer;
+    }
+
+    .color-value {
+      color: #d7d7e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .stop-input {
+      height: 36px !important;
+      padding: 0 8px !important;
+      font-size: 12px;
+    }
+
+    .remove-color {
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #a9a9b5;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .remove-color:hover {
+      background: #292a34;
+      color: #fff;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 9px;
+    }
+
+    .button {
+      min-height: 40px;
+      padding: 0 14px;
+      border: 1px solid #3a3b47;
+      border-radius: 10px;
+      background: #20212a;
+      color: #f4f4f7;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background 120ms ease, transform 120ms ease;
+    }
+
+    .button:hover {
+      background: #2b2c38;
+    }
+
+    .button:active {
+      transform: translateY(1px);
+    }
+
+    .button.primary {
+      border-color: #8b7bf1;
+      background: #7c6be5;
+      color: #fff;
+    }
+
+    .button.primary:hover {
+      background: #8b7bf1;
+    }
+
+    .right-column {
+      display: grid;
+      gap: 18px;
+    }
+
+    .preview-card {
+      padding: 14px;
+    }
+
+    .preview-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2px 4px 12px;
+      color: #c4c4cf;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #a8e7bb;
+      font-size: 11px;
+    }
+
+    .live-badge::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #69d98e;
+      content: "";
+    }
+
+    .preview {
+      display: grid;
+      min-height: 365px;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      background: linear-gradient(135deg, #806bff 0%, #ff6c9d 100%);
+      transition: background 150ms ease;
+    }
+
+    .preview-message {
+      max-width: 320px;
+      padding: 24px;
+      color: white;
+      text-align: center;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    .preview-message strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: clamp(26px, 4vw, 40px);
+      letter-spacing: -0.04em;
+    }
+
+    .preview-message span {
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 14px;
+    }
+
+    .output-card {
+      padding: 18px;
+    }
+
+    .output-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .output-head .section-title {
+      margin: 0;
+    }
+
+    .copy-button {
+      min-height: 34px;
+      padding: 0 11px;
+      font-size: 12px;
+    }
+
+    pre {
+      min-height: 54px;
+      margin: 0;
+      padding: 14px;
+      overflow-x: auto;
+      border: 1px solid #2e2f3a;
+      border-radius: 10px;
+      background: #101116;
+      color: #cbbfff;
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      padding: 11px 15px;
+      border: 1px solid #3c5746;
+      border-radius: 10px;
+      background: #17231b;
+      color: #c8f5d5;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        width: min(100% - 28px, 560px);
+        padding-top: 32px;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        min-height: 280px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .panel {
+        padding: 16px;
+      }
+
+      .color-row {
+        grid-template-columns: 38px minmax(0, 1fr) 62px 28px;
+        gap: 6px;
+        padding: 7px;
+      }
+
+      .color-value {
+        font-size: 11px;
+      }
+
+      .stop-input {
+        padding: 0 6px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <p class="eyebrow">CSS Gradient Bakgrund</p>
+      <h1>Gradient Studio</h1>
+      <p class="intro">Skapa färgstarka CSS-gradienter bakgrunder. Ändringar visas live. Kopiera färdig kod.</p>
+    </header>
+
+    <div class="layout">
+      <section class="panel" aria-label="Gradientinställningar">
+        <h2 class="section-title">Inställningar</h2>
+
+        <div class="field">
+          <label for="gradientType">Gradienttyp</label>
+          <select id="gradientType">
+            <option value="linear">Linjär</option>
+            <option value="radial">Radiell</option>
+            <option value="conic">Konisk</option>
+          </select>
+        </div>
+
+        <div class="field" id="directionField">
+          <label for="direction">Riktning</label>
+          <div class="direction-row">
+            <select id="direction">
+              <option value="to right">Höger</option>
+              <option value="to left">Vänster</option>
+              <option value="to bottom">Nedåt</option>
+              <option value="to top">Uppåt</option>
+              <option value="to bottom right">Nedåt höger</option>
+              <option value="to bottom left">Nedåt vänster</option>
+              <option value="to top right">Uppåt höger</option>
+              <option value="to top left">Uppåt vänster</option>
+              <option value="custom">Egen vinkel</option>
+            </select>
+            <input id="angle" type="number" min="0" max="360" value="135" aria-label="Vinkel i grader">
+          </div>
+        </div>
+
+        <div class="field" id="shapeField" hidden>
+          <label for="shape">Form</label>
+          <select id="shape">
+            <option value="ellipse">Ellips</option>
+            <option value="circle">Cirkel</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <span class="field-title">Färger och färgstopp</span>
+          <div id="colorList" class="color-list"></div>
+          <div class="button-row">
+            <button id="addColor" class="button" type="button">+ Lägg till färg</button>
+            <button id="reset" class="button" type="button">Återställ</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="right-column">
+        <div class="preview-card">
+          <div class="preview-head">
+            <span>Förhandsvisning</span>
+            <span class="live-badge">Live</span>
+          </div>
+          <div id="preview" class="preview">
+            <div class="preview-message">
+              <strong>Färga Världen</strong>
+              <span>På Ditt Unika Sätt</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="output-card">
+          <div class="output-head">
+            <h2 class="section-title">CSS output</h2>
+            <button id="copy" class="button primary copy-button" type="button">Kopiera kod</button>
+          </div>
+          <pre><code id="cssOutput"></code></pre>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">CSS-koden har kopierats</div>
+
+  <script>
+    const defaults = [
+      { color: "#806BFF", stop: 0 },
+      { color: "#FF6C9D", stop: 100 }
+    ];
+
+    let colors = defaults.map(item => ({ ...item }));
+
+    const gradientType = document.querySelector("#gradientType");
+    const direction = document.querySelector("#direction");
+    const angle = document.querySelector("#angle");
+    const shape = document.querySelector("#shape");
+    const directionField = document.querySelector("#directionField");
+    const shapeField = document.querySelector("#shapeField");
+    const colorList = document.querySelector("#colorList");
+    const preview = document.querySelector("#preview");
+    const cssOutput = document.querySelector("#cssOutput");
+    const toast = document.querySelector("#toast");
+
+    function renderColors() {
+      colorList.innerHTML = "";
+
+      colors.forEach((item, index) => {
+        const row = document.createElement("div");
+        row.className = "color-row";
+
+        const picker = document.createElement("input");
+        picker.type = "color";
+        picker.value = item.color;
+        picker.setAttribute("aria-label", `Färg ${index + 1}`);
+        picker.addEventListener("input", event => {
+          colors[index].color = event.target.value.toUpperCase();
+          row.querySelector(".color-value").textContent = colors[index].color;
+          updateGradient();
+        });
+
+        const value = document.createElement("span");
+        value.className = "color-value";
+        value.textContent = item.color;
+
+        const stop = document.createElement("input");
+        stop.className = "stop-input";
+        stop.type = "number";
+        stop.min = "0";
+        stop.max = "100";
+        stop.value = item.stop;
+        stop.setAttribute("aria-label", `Färgstopp ${index + 1} i procent`);
+        stop.addEventListener("input", event => {
+          const number = Number(event.target.value);
+          colors[index].stop = Math.min(100, Math.max(0, Number.isFinite(number) ? number : 0));
+          updateGradient();
+        });
+
+        const remove = document.createElement("button");
+        remove.className = "remove-color";
+        remove.type = "button";
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", `Ta bort färg ${index + 1}`);
+        remove.disabled = colors.length <= 2;
+        remove.addEventListener("click", () => {
+          if (colors.length > 2) {
+            colors.splice(index, 1);
+            renderColors();
+            updateGradient();
+          }
+        });
+
+        row.append(picker, value, stop, remove);
+        colorList.append(row);
+      });
+    }
+
+    function getGradient() {
+      const stops = colors
+        .map(item => `${item.color} ${item.stop}%`)
+        .join(", ");
+
+      if (gradientType.value === "linear") {
+        const directionValue = direction.value === "custom"
+          ? `${Number(angle.value) || 0}deg`
+          : direction.value;
+        return `linear-gradient(${directionValue}, ${stops})`;
+      }
+
+      if (gradientType.value === "radial") {
+        return `radial-gradient(${shape.value}, ${stops})`;
+      }
+
+      return `conic-gradient(from ${Number(angle.value) || 0}deg, ${stops})`;
+    }
+
+    function updateGradient() {
+      const type = gradientType.value;
+      directionField.hidden = type === "radial";
+      shapeField.hidden = type !== "radial";
+      direction.disabled = type !== "linear";
+      angle.disabled = type === "linear" && direction.value !== "custom";
+
+      const gradient = getGradient();
+      preview.style.background = gradient;
+      cssOutput.textContent = `background: ${gradient};`;
+    }
+
+    document.querySelector("#addColor").addEventListener("click", () => {
+      const middle = colors.length
+        ? Math.round((colors[colors.length - 1].stop + 100) / 2)
+        : 50;
+      colors.push({ color: "#42D6B2", stop: middle });
+      renderColors();
+      updateGradient();
+    });
+
+    document.querySelector("#reset").addEventListener("click", () => {
+      colors = defaults.map(item => ({ ...item }));
+      gradientType.value = "linear";
+      direction.value = "to right";
+      angle.value = 135;
+      shape.value = "ellipse";
+      renderColors();
+      updateGradient();
+    });
+
+    [gradientType, direction, angle, shape].forEach(control => {
+      control.addEventListener("input", updateGradient);
+      control.addEventListener("change", updateGradient);
+    });
+
+    document.querySelector("#copy").addEventListener("click", async event => {
+      try {
+        await navigator.clipboard.writeText(cssOutput.textContent);
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(cssOutput);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        document.execCommand("copy");
+        selection.removeAllRanges();
+      }
+
+      const button = event.currentTarget;
+      button.textContent = "Kopierad!";
+      toast.classList.add("visible");
+      window.setTimeout(() => {
+        button.textContent = "Kopiera kod";
+        toast.classList.remove("visible");
+      }, 1600);
+    });
+
+    renderColors();
+    updateGradient();
+  </script>
+</body>
+</html>
